@@ -1,0 +1,5 @@
+*
+!requirements.txt
+!stream.py
+!data/
+!data/demo.jsonl
