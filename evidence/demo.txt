@@ -1,0 +1,76 @@
+Начальная база пуста.
+
+1. Публикация шести сообщений
+Kafka offset=0 event_id=E-001
+Kafka offset=1 event_id=E-002
+Kafka offset=2 event_id=E-003
+Kafka offset=3 event_id=E-004
+Kafka offset=4 event_id=E-004
+Kafka offset=5 event_id=E-005
+
+2. Остановка после записи E-004
+DB offset=0 event_id=E-001 result=stored
+ACK next_offset=1
+DB offset=1 event_id=E-002 result=stored
+ACK next_offset=2
+DB offset=2 event_id=E-003 result=late
+ACK next_offset=3
+DB offset=3 event_id=E-004 result=stored
+Тестовый сбой: транзакция PostgreSQL завершена, смещение Kafka не подтверждено.
+После остановки: 4 события в PostgreSQL, следующий offset Kafka — 3.
+
+3. Восстановление той же группы
+DB offset=3 event_id=E-004 result=duplicate
+ACK next_offset=4
+DB offset=4 event_id=E-004 result=duplicate
+ACK next_offset=5
+DB offset=5 event_id=E-005 result=stored
+ACK next_offset=6
+{
+  "events": 5,
+  "late_events": 1,
+  "watermark_moscow": "2026-11-27T00:06+03:00",
+  "windows": [
+    {
+      "start": "2026-11-26T23:50+03:00",
+      "closed": true,
+      "on_time": 1,
+      "late": 0,
+      "total": 1
+    },
+    {
+      "start": "2026-11-26T23:55+03:00",
+      "closed": true,
+      "on_time": 0,
+      "late": 1,
+      "total": 1
+    },
+    {
+      "start": "2026-11-27T00:05+03:00",
+      "closed": false,
+      "on_time": 2,
+      "late": 0,
+      "total": 2
+    }
+  ],
+  "days": {
+    "2026-11-26": 2,
+    "2026-11-27": 2
+  }
+}
+Итоги и окна совпали с ожидаемыми.
+
+4. Повторное чтение журнала новой группой
+DB offset=0 event_id=E-001 result=duplicate
+ACK next_offset=1
+DB offset=1 event_id=E-002 result=duplicate
+ACK next_offset=2
+DB offset=2 event_id=E-003 result=duplicate
+ACK next_offset=3
+DB offset=3 event_id=E-004 result=duplicate
+ACK next_offset=4
+DB offset=4 event_id=E-004 result=duplicate
+ACK next_offset=5
+DB offset=5 event_id=E-005 result=duplicate
+ACK next_offset=6
+После replay: 5 уникальных событий, по 2 доставки за каждые сутки.

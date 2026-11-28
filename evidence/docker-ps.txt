@@ -1,0 +1,4 @@
+CONTAINER ID   IMAGE                  COMMAND                  CREATED          STATUS                    PORTS      NAMES
+d955fcdfa876   oti-p2-streaming-app   "sleep infinity"         1 second ago     Up Less than a second                oti-p2-streaming-app-1
+8e27256fb730   postgres:16-alpine     "docker-entrypoint.s…"   56 seconds ago   Up 55 seconds (healthy)   5432/tcp   oti-p2-streaming-db-1
+cf537b2dc14d   apache/kafka:4.1.1     "/__cacert_entrypoin…"   56 seconds ago   Up 55 seconds (healthy)   9092/tcp   oti-p2-streaming-kafka-1
